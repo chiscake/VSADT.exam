@@ -14,8 +14,8 @@ Update a task summary here when its code changes.
 
 | Task | Project | Summary |
 | --- | --- | --- |
-| 1 | `Task01.SdiTextEditor` | SDI text editor; open/save text files. |
-| 2 | `Task02.MdiTextEditor` | MDI text editor; open/save text files. **WinForms** (permanent exception). |
+| 1 | `Task01.SdiTextEditor` | SDI text editor; open/save/save-as text files. |
+| 2 | `Task02.MdiTextEditor` | MDI text editor; open/save/save-as text files. **WinForms** (permanent exception). |
 | 3 | `Task03.CubicFunctionGraph` | Class for $y = x - x^2 + x^3$; plot the function on a graph. |
 | 4 | `Task04.CurrentTimeDialog` | Dialog application showing the current time. |
 | 5 | `Task05.NodePolygon` | Draw a polygon from fixed nodes (10;10), (60;10), (60;40), (10;40); edges 1→3→2→4→1. Click on canvas to add nodes. |

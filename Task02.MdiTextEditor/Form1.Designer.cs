@@ -32,6 +32,7 @@ partial class Form1
         newButton = new ToolStripButton();
         openButton = new ToolStripButton();
         saveButton = new ToolStripButton();
+        saveAsButton = new ToolStripButton();
         windowSeparator = new ToolStripSeparator();
         cascadeButton = new ToolStripButton();
         tileHorizontalButton = new ToolStripButton();
@@ -43,7 +44,7 @@ partial class Form1
         //
         toolStrip.Items.AddRange(new ToolStripItem[]
         {
-            newButton, openButton, saveButton,
+            newButton, openButton, saveButton, saveAsButton,
             windowSeparator, cascadeButton, tileHorizontalButton, tileVerticalButton
         });
         toolStrip.Location = new Point(0, 0);
@@ -75,6 +76,14 @@ partial class Form1
         saveButton.Size = new Size(65, 22);
         saveButton.Text = "Сохранить";
         saveButton.Click += SaveButton_Click;
+        //
+        // saveAsButton
+        //
+        saveAsButton.DisplayStyle = ToolStripItemDisplayStyle.Text;
+        saveAsButton.Name = "saveAsButton";
+        saveAsButton.Size = new Size(85, 22);
+        saveAsButton.Text = "Сохранить как";
+        saveAsButton.Click += SaveAsButton_Click;
         //
         // cascadeButton
         //
@@ -123,6 +132,7 @@ partial class Form1
     private ToolStripButton newButton;
     private ToolStripButton openButton;
     private ToolStripButton saveButton;
+    private ToolStripButton saveAsButton;
     private ToolStripSeparator windowSeparator;
     private ToolStripButton cascadeButton;
     private ToolStripButton tileHorizontalButton;

@@ -50,9 +50,23 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Открывает диалог сохранения и записывает текст редактора в файл.
+    /// Сохраняет текст в текущий файл или открывает диалог, если файл ещё не выбран.
     /// </summary>
     private void SaveButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentFilePath == null)
+        {
+            SaveAsButton_Click(sender, e);
+            return;
+        }
+
+        SaveToFile(_currentFilePath);
+    }
+
+    /// <summary>
+    /// Открывает диалог сохранения и записывает текст редактора в новый файл.
+    /// </summary>
+    private void SaveAsButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new SaveFileDialog
         {
@@ -68,10 +82,18 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true)
             return;
 
+        SaveToFile(dialog.FileName);
+    }
+
+    /// <summary>
+    /// Записывает текст редактора в указанный файл.
+    /// </summary>
+    private void SaveToFile(string filePath)
+    {
         try
         {
-            File.WriteAllText(dialog.FileName, EditorTextBox.Text, Encoding.UTF8);
-            _currentFilePath = dialog.FileName;
+            File.WriteAllText(filePath, EditorTextBox.Text, Encoding.UTF8);
+            _currentFilePath = filePath;
             UpdateTitle();
             MessageBox.Show(
                 "Файл успешно сохранён.",

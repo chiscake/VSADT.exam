@@ -57,9 +57,34 @@ public partial class Form1 : Form
     }
 
     /// <summary>
-    /// Сохраняет текст активного документа в файл.
+    /// Сохраняет текст активного документа в текущий файл или открывает диалог.
     /// </summary>
     private void SaveButton_Click(object sender, EventArgs e)
+    {
+        var document = ActiveDocument;
+        if (document == null)
+        {
+            MessageBox.Show(
+                "Нет открытого документа для сохранения.",
+                "Сохранение",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
+
+        if (document.FilePath == null)
+        {
+            SaveAsButton_Click(sender, e);
+            return;
+        }
+
+        SaveDocumentToFile(document, document.FilePath);
+    }
+
+    /// <summary>
+    /// Открывает диалог сохранения и записывает текст активного документа в новый файл.
+    /// </summary>
+    private void SaveAsButton_Click(object sender, EventArgs e)
     {
         var document = ActiveDocument;
         if (document == null)
@@ -88,10 +113,18 @@ public partial class Form1 : Form
         if (dialog.ShowDialog() != DialogResult.OK)
             return;
 
+        SaveDocumentToFile(document, dialog.FileName);
+    }
+
+    /// <summary>
+    /// Записывает текст документа в указанный файл.
+    /// </summary>
+    private static void SaveDocumentToFile(DocumentForm document, string filePath)
+    {
         try
         {
-            File.WriteAllText(dialog.FileName, document.DocumentText, Encoding.UTF8);
-            document.FilePath = dialog.FileName;
+            File.WriteAllText(filePath, document.DocumentText, Encoding.UTF8);
+            document.FilePath = filePath;
             document.UpdateTitle();
             MessageBox.Show(
                 "Файл успешно сохранён.",

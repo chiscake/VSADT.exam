@@ -10,6 +10,7 @@
         <ToolBar DockPanel.Dock="Top">
             <Button Content="Открыть" Click="LoadButton_Click" Padding="8,4" Margin="2"/>
             <Button Content="Сохранить" Click="SaveButton_Click" Padding="8,4" Margin="2"/>
+            <Button Content="Сохранить как" Click="SaveAsButton_Click" Padding="8,4" Margin="2"/>
         </ToolBar>
         <TextBox x:Name="EditorTextBox"
                  AcceptsReturn="True"
