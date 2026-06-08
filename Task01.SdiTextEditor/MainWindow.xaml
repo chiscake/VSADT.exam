@@ -1,0 +1,23 @@
+﻿<Window x:Class="Task01.SdiTextEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Task01.SdiTextEditor"
+        mc:Ignorable="d"
+        Title="Текстовый редактор" Height="450" Width="800">
+    <DockPanel>
+        <ToolBar DockPanel.Dock="Top">
+            <Button Content="Открыть" Click="LoadButton_Click" Padding="8,4" Margin="2"/>
+            <Button Content="Сохранить" Click="SaveButton_Click" Padding="8,4" Margin="2"/>
+        </ToolBar>
+        <TextBox x:Name="EditorTextBox"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"
+                 FontFamily="Consolas"
+                 FontSize="14"
+                 TextWrapping="NoWrap"/>
+    </DockPanel>
+</Window>

@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="Task01.SdiTextEditor/Task01.SdiTextEditor.csproj" />
+  <Project Path="Task02.MdiTextEditor/Task02.MdiTextEditor.csproj" Id="54f7fe87-371f-431a-9805-d5092e021afa" />
+  <Project Path="Task03.CubicFunctionGraph/Task03.CubicFunctionGraph.csproj" Id="086e0335-19c1-431b-a771-b328f1df15c0" />
+  <Project Path="Task04.CurrentTimeDialog/Task04.CurrentTimeDialog.csproj" Id="a03ebef2-9c7f-4be6-8b42-c4007a9a3bbd" />
+  <Project Path="Task05.NodePolygon/Task05.NodePolygon.csproj" Id="8c8b50d3-673a-4cc2-acf6-82e4cb39296a" />
+  <Project Path="Task06.GeometricFigure/Task06.GeometricFigure.csproj" Id="303f34ff-cb67-4873-b741-729c39839870" />
+  <Project Path="Task07.CurrentMonth/Task07.CurrentMonth.csproj" Id="ddac087d-e30c-4f43-a1f7-070af89e9649" />
+  <Project Path="Task08.MonthsTable/Task08.MonthsTable.csproj" Id="5a6bddc8-0c65-4a72-b225-d7421f4b3f28" />
+</Solution>

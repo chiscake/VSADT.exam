@@ -1,0 +1,123 @@
+﻿<Window x:Class="Task05.NodePolygon.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Task05.NodePolygon"
+        mc:Ignorable="d"
+        Title="Построение фигуры по узлам"
+        Height="597"
+        Width="900"
+        ResizeMode="NoResize">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+            <GroupBox Header="Добавление узла" Padding="10" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0"
+                               Text="№ узла"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,6"/>
+                    <TextBox x:Name="NodeIdTextBox"
+                             Grid.Row="0" Grid.Column="1"
+                             VerticalContentAlignment="Center"
+                             Padding="4,2"
+                             Margin="0,0,0,6"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0"
+                               Text="X"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,6"/>
+                    <TextBox x:Name="NodeXTextBox"
+                             Grid.Row="1" Grid.Column="1"
+                             VerticalContentAlignment="Center"
+                             Padding="4,2"
+                             Margin="0,0,0,6"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0"
+                               Text="Y"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,6"/>
+                    <TextBox x:Name="NodeYTextBox"
+                             Grid.Row="2" Grid.Column="1"
+                             VerticalContentAlignment="Center"
+                             Padding="4,2"
+                             Margin="0,0,0,6"/>
+
+                    <Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                            Content="Добавить узел"
+                            Padding="12,4"
+                            HorizontalAlignment="Stretch"
+                            Click="AddNodeButton_Click"/>
+                </Grid>
+            </GroupBox>
+
+            <GroupBox Header="Соединение узлов" Padding="10" Margin="0,0,0,8">
+                <StackPanel>
+                    <TextBlock Text="Порядок обхода (через пробел):"
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="ConnectionOrderTextBox"
+                             VerticalContentAlignment="Center"
+                             Padding="4,2"
+                             Text="1 3 2 4 1"/>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="Узлы" Padding="10" Margin="0,0,0,8">
+                <StackPanel>
+                    <ListBox x:Name="NodesListBox"
+                             Height="140"
+                             DisplayMemberPath="."
+                             Margin="0,0,0,8"/>
+                    <Button Content="Очистить узлы"
+                            Padding="12,4"
+                            HorizontalAlignment="Stretch"
+                            Click="ClearNodesButton_Click"/>
+                </StackPanel>
+            </GroupBox>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Content="Загрузить пресет"
+                        Padding="12,4"
+                        Margin="0,0,8,0"
+                        Click="LoadPresetButton_Click"/>
+                <Button Content="Построить"
+                        Padding="12,4"
+                        Click="DrawButton_Click"/>
+            </StackPanel>
+
+            <Button Content="Очистить холст"
+                    Padding="12,4"
+                    Margin="0,0,0,8"
+                    Click="ClearCanvasButton_Click"/>
+
+            <TextBlock x:Name="ErrorTextBlock"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       Visibility="Collapsed"/>
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                BorderBrush="Gray"
+                BorderThickness="1"
+                Background="White">
+            <Canvas x:Name="FigureCanvas"
+                    SizeChanged="FigureCanvas_SizeChanged"/>
+        </Border>
+    </Grid>
+</Window>

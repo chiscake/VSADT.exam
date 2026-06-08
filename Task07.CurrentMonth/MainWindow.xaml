@@ -1,0 +1,31 @@
+﻿<Window x:Class="Task07.CurrentMonth.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Task07.CurrentMonth"
+        mc:Ignorable="d"
+        Title="Текущий месяц"
+        Height="180"
+        Width="360"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize">
+    <Grid Margin="16">
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Название текущего месяца:"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,12"/>
+            <TextBlock x:Name="MonthNameTextBlock"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,16"/>
+            <Button Content="Обновить"
+                    Width="120"
+                    Height="32"
+                    HorizontalAlignment="Center"
+                    Click="RefreshButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
