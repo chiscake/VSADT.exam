@@ -12,6 +12,9 @@ public partial class MainWindow : Window
     private IReadOnlyList<int> _connectionOrder = [];
     private bool _figureDrawn;
 
+    /// <summary>
+    /// Инициализирует окно и список пресетов фигур.
+    /// </summary>
     public MainWindow()
     {
         InitializeComponent();
@@ -19,6 +22,9 @@ public partial class MainWindow : Window
         PresetComboBox.SelectedIndex = 0;
     }
 
+    /// <summary>
+    /// Добавляет узел с введёнными координатами в список.
+    /// </summary>
     private void AddNodeButton_Click(object sender, RoutedEventArgs e)
     {
         if (!int.TryParse(NodeIdTextBox.Text.Trim(), out int id))
@@ -49,6 +55,9 @@ public partial class MainWindow : Window
         NodeXTextBox.Focus();
     }
 
+    /// <summary>
+    /// Загружает узлы и порядок обхода из выбранного пресета.
+    /// </summary>
     private void LoadPresetButton_Click(object sender, RoutedEventArgs e)
     {
         if (PresetComboBox.SelectedItem is not FigurePreset preset)
@@ -69,11 +78,17 @@ public partial class MainWindow : Window
         DrawFigure();
     }
 
+    /// <summary>
+    /// Строит фигуру по текущим узлам и порядку соединения.
+    /// </summary>
     private void DrawButton_Click(object sender, RoutedEventArgs e)
     {
         DrawFigure();
     }
 
+    /// <summary>
+    /// Очищает область рисования, не удаляя узлы.
+    /// </summary>
     private void ClearCanvasButton_Click(object sender, RoutedEventArgs e)
     {
         FigureCanvas.Children.Clear();
@@ -81,6 +96,9 @@ public partial class MainWindow : Window
         HideError();
     }
 
+    /// <summary>
+    /// Удаляет все узлы и очищает область рисования.
+    /// </summary>
     private void ClearNodesButton_Click(object sender, RoutedEventArgs e)
     {
         _nodes.Clear();
@@ -91,6 +109,9 @@ public partial class MainWindow : Window
         HideError();
     }
 
+    /// <summary>
+    /// Перерисовывает фигуру при изменении размера холста.
+    /// </summary>
     private void FigureCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (_figureDrawn)
@@ -99,12 +120,18 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Обновляет список узлов в интерфейсе.
+    /// </summary>
     private void RefreshNodesList()
     {
         NodesListBox.ItemsSource = null;
         NodesListBox.ItemsSource = _nodes.Values.OrderBy(n => n.Id).ToList();
     }
 
+    /// <summary>
+    /// Проверяет данные и запускает отрисовку фигуры.
+    /// </summary>
     private void DrawFigure()
     {
         if (!TryParseConnectionOrder(ConnectionOrderTextBox.Text, out var connectionOrder, out string? error))
@@ -134,12 +161,16 @@ public partial class MainWindow : Window
         RenderFigure();
     }
 
+    /// <summary>
+    /// Рисует геометрическую фигуру, узлы и подписи на холсте.
+    /// </summary>
     private void RenderFigure()
     {
         FigureCanvas.Children.Clear();
 
         double width = FigureCanvas.ActualWidth;
         double height = FigureCanvas.ActualHeight;
+        // Холст ещё не размечен — откладываем отрисовку.
         if (width < 10 || height < 10)
         {
             return;
@@ -149,12 +180,14 @@ public partial class MainWindow : Window
         double plotWidth = width - 2 * margin;
         double plotHeight = height - 2 * margin;
 
+        // Узлы в порядке обхода и границы по всем координатам.
         var nodes = _connectionOrder.Select(id => _nodes[id]).ToList();
         double xMin = _nodes.Values.Min(n => n.X);
         double xMax = _nodes.Values.Max(n => n.X);
         double yMin = _nodes.Values.Min(n => n.Y);
         double yMax = _nodes.Values.Max(n => n.Y);
 
+        // Запас по краям, чтобы узлы не касались рамки.
         double xPadding = Math.Max((xMax - xMin) * 0.15, 5);
         double yPadding = Math.Max((yMax - yMin) * 0.15, 5);
         xMin -= xPadding;
@@ -162,6 +195,7 @@ public partial class MainWindow : Window
         yMin -= yPadding;
         yMax += yPadding;
 
+        // Все узлы на одной линии — задаём минимальный видимый диапазон.
         if (Math.Abs(xMax - xMin) < double.Epsilon)
         {
             xMin -= 1;
@@ -174,9 +208,11 @@ public partial class MainWindow : Window
             yMax += 1;
         }
 
+        // Перевод координат узлов в пиксели (ось y направлена вниз).
         double ToCanvasX(double x) => margin + (x - xMin) / (xMax - xMin) * plotWidth;
         double ToCanvasY(double y) => margin + plotHeight - (y - yMin) / (yMax - yMin) * plotHeight;
 
+        // Рамка области построения.
         var border = new Rectangle
         {
             Width = plotWidth,
@@ -189,6 +225,7 @@ public partial class MainWindow : Window
         Canvas.SetTop(border, margin);
         FigureCanvas.Children.Add(border);
 
+        // Рёбра между соседними узлами в порядке обхода.
         for (int i = 0; i < _connectionOrder.Count - 1; i++)
         {
             var from = nodes[i];
@@ -204,6 +241,7 @@ public partial class MainWindow : Window
             });
         }
 
+        // Все узлы: точка и подпись с номером.
         foreach (var node in _nodes.Values)
         {
             const double radius = 6;
@@ -233,6 +271,7 @@ public partial class MainWindow : Window
             FigureCanvas.Children.Add(label);
         }
 
+        // Подпись порядка обхода над областью рисования.
         var title = new TextBlock
         {
             Text = $"Обход: {string.Join(" ", _connectionOrder)}",
@@ -243,6 +282,12 @@ public partial class MainWindow : Window
         FigureCanvas.Children.Add(title);
     }
 
+    /// <summary>
+    /// Разбирает строку с порядком соединения узлов.
+    /// </summary>
+    /// <param name="text">Строка с номерами узлов через пробел.</param>
+    /// <param name="order">Разобранный порядок соединения узлов.</param>
+    /// <param name="error">Сообщение об ошибке при неудачном разборе.</param>
     private static bool TryParseConnectionOrder(string? text, out List<int> order, out string? error)
     {
         order = [];
@@ -278,6 +323,9 @@ public partial class MainWindow : Window
         return true;
     }
 
+    /// <summary>
+    /// Пытается разобрать строку как число с плавающей точкой.
+    /// </summary>
     private static bool TryParseDouble(string? text, out double value)
     {
         return double.TryParse(
@@ -287,12 +335,18 @@ public partial class MainWindow : Window
             out value);
     }
 
+    /// <summary>
+    /// Показывает сообщение об ошибке в интерфейсе.
+    /// </summary>
     private void ShowError(string message)
     {
         ErrorTextBlock.Text = message;
         ErrorTextBlock.Visibility = Visibility.Visible;
     }
 
+    /// <summary>
+    /// Скрывает сообщение об ошибке.
+    /// </summary>
     private void HideError()
     {
         ErrorTextBlock.Visibility = Visibility.Collapsed;

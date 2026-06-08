@@ -11,6 +11,10 @@ public partial class MainWindow : Window
     private readonly CubicFunction _function = new();
     private double _graphXMin = -2;
     private double _graphXMax = 2;
+
+    /// <summary>
+    /// Инициализирует окно графика и выполняет первичный расчёт.
+    /// </summary>
     public MainWindow()
     {
         InitializeComponent();
@@ -22,16 +26,25 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>
+    /// Пересчитывает y при изменении введённого значения x.
+    /// </summary>
     private void XInputTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         UpdateCalculation();
     }
 
+    /// <summary>
+    /// Обновляет диапазон x и перерисовывает график.
+    /// </summary>
     private void GraphRangeTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         UpdateGraphRange();
     }
 
+    /// <summary>
+    /// Проверяет ввод x и отображает вычисленное значение y.
+    /// </summary>
     private void UpdateCalculation()
     {
         if (!TryParseDouble(XInputTextBox.Text, out double x))
@@ -46,6 +59,9 @@ public partial class MainWindow : Window
         ResultTextBlock.Text = $"y = {y.ToString("G6", CultureInfo.CurrentCulture)}";
     }
 
+    /// <summary>
+    /// Проверяет границы диапазона x и запускает отрисовку графика.
+    /// </summary>
     private void UpdateGraphRange()
     {
         if (!TryParseDouble(XMinTextBox.Text, out double xMin))
@@ -72,22 +88,30 @@ public partial class MainWindow : Window
         DrawGraph();
     }
 
+    /// <summary>
+    /// Перерисовывает график при изменении размера области.
+    /// </summary>
     private void GraphCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         DrawGraph();
     }
 
+    /// <summary>
+    /// Строит график функции на холсте для текущего диапазона x.
+    /// </summary>
     private void DrawGraph()
     {
         GraphCanvas.Children.Clear();
 
         double width = GraphCanvas.ActualWidth;
         double height = GraphCanvas.ActualHeight;
+        // Холст ещё не размечен — откладываем отрисовку до следующего вызова.
         if (width < 10 || height < 10)
         {
             return;
         }
 
+        // Отступы под подписи осей и заголовок.
         const double marginLeft = 52;
         const double marginRight = 16;
         const double marginTop = 30;
@@ -95,25 +119,30 @@ public partial class MainWindow : Window
         double plotWidth = width - marginLeft - marginRight;
         double plotHeight = height - marginTop - marginBottom;
 
+        // Точки графика и автоматический диапазон по оси y.
         var points = _function.GetPoints(_graphXMin, _graphXMax, 400);
         double yMin = points.Min(p => p.Y);
         double yMax = points.Max(p => p.Y);
 
+        // Небольшой запас сверху и снизу, чтобы линия не прилипала к рамке.
         double yPadding = Math.Max((yMax - yMin) * 0.1, 0.5);
         yMin -= yPadding;
         yMax += yPadding;
 
+        // Константная функция: задаём минимальный видимый диапазон по y.
         if (Math.Abs(yMax - yMin) < double.Epsilon)
         {
             yMin -= 1;
             yMax += 1;
         }
 
+        // Перевод математических координат в пиксели холста (ось y направлена вниз).
         double ToCanvasX(double x) => marginLeft + (x - _graphXMin) / (_graphXMax - _graphXMin) * plotWidth;
         double ToCanvasY(double y) => marginTop + plotHeight - (y - yMin) / (yMax - yMin) * plotHeight;
 
         DrawAxes(marginLeft, marginTop, plotWidth, plotHeight, yMin, yMax, ToCanvasX, ToCanvasY);
 
+        // Ломаная линия по вычисленным точкам.
         var polyline = new Polyline
         {
             Stroke = Brushes.DodgerBlue,
@@ -128,6 +157,7 @@ public partial class MainWindow : Window
 
         GraphCanvas.Children.Add(polyline);
 
+        // Подпись уравнения над областью графика.
         var title = new TextBlock
         {
             Text = CubicFunction.Equation,
@@ -138,6 +168,17 @@ public partial class MainWindow : Window
         GraphCanvas.Children.Add(title);
     }
 
+    /// <summary>
+    /// Рисует оси координат, рамку области и подписи делений.
+    /// </summary>
+    /// <param name="marginLeft">Отступ области графика слева.</param>
+    /// <param name="marginTop">Отступ области графика сверху.</param>
+    /// <param name="plotWidth">Ширина области построения графика.</param>
+    /// <param name="plotHeight">Высота области построения графика.</param>
+    /// <param name="yMin">Минимальное значение y на оси.</param>
+    /// <param name="yMax">Максимальное значение y на оси.</param>
+    /// <param name="toCanvasX">Преобразование координаты x в координату холста.</param>
+    /// <param name="toCanvasY">Преобразование координаты y в координату холста.</param>
     private void DrawAxes(
         double marginLeft,
         double marginTop,
@@ -153,6 +194,7 @@ public partial class MainWindow : Window
         double plotBottom = marginTop + plotHeight;
         double plotRight = marginLeft + plotWidth;
 
+        // Рамка области построения.
         var border = new Rectangle
         {
             Width = plotWidth,
@@ -165,6 +207,7 @@ public partial class MainWindow : Window
         Canvas.SetTop(border, marginTop);
         GraphCanvas.Children.Add(border);
 
+        // Ось Oy — только если ноль попадает в диапазон x.
         if (_graphXMin <= 0 && _graphXMax >= 0)
         {
             double x0 = toCanvasX(0);
@@ -179,6 +222,7 @@ public partial class MainWindow : Window
             });
         }
 
+        // Ось Ox — только если ноль попадает в диапазон y.
         if (yMin <= 0 && yMax >= 0)
         {
             double y0 = toCanvasY(0);
@@ -193,9 +237,11 @@ public partial class MainWindow : Window
             });
         }
 
+        // Деления и подписи по оси x (внизу области).
         foreach (double x in GetTicks(_graphXMin, _graphXMax))
         {
             double canvasX = toCanvasX(x);
+            // Пропускаем деления за пределами видимой области.
             if (canvasX < marginLeft - 1 || canvasX > plotRight + 1)
             {
                 continue;
@@ -218,6 +264,7 @@ public partial class MainWindow : Window
             GraphCanvas.Children.Add(label);
         }
 
+        // Деления и подписи по оси y (слева от области).
         foreach (double y in GetTicks(yMin, yMax))
         {
             double canvasY = toCanvasY(y);
@@ -244,6 +291,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Создаёт текстовую подпись для деления оси.
+    /// </summary>
     private static TextBlock CreateAxisLabel(string text) => new()
     {
         Text = text,
@@ -251,6 +301,9 @@ public partial class MainWindow : Window
         Foreground = Brushes.Black
     };
 
+    /// <summary>
+    /// Форматирует числовое значение деления для отображения на оси.
+    /// </summary>
     private static string FormatTickValue(double value)
     {
         if (Math.Abs(value) < 1e-10)
@@ -261,6 +314,12 @@ public partial class MainWindow : Window
         return value.ToString("G4", CultureInfo.CurrentCulture);
     }
 
+    /// <summary>
+    /// Возвращает «удобные» значения делений для заданного интервала.
+    /// </summary>
+    /// <param name="min">Нижняя граница интервала.</param>
+    /// <param name="max">Верхняя граница интервала.</param>
+    /// <param name="targetTickCount">Желаемое количество делений на оси.</param>
     private static IReadOnlyList<double> GetTicks(double min, double max, int targetTickCount = 8)
     {
         double range = max - min;
@@ -269,10 +328,12 @@ public partial class MainWindow : Window
             return [];
         }
 
+        // Грубый шаг и его порядок величины (1, 10, 100, …).
         double roughStep = range / targetTickCount;
         double magnitude = Math.Pow(10, Math.Floor(Math.Log10(roughStep)));
         double normalized = roughStep / magnitude;
 
+        // Округление до «удобных» значений: 1, 2, 5 или 10.
         double niceStep = normalized switch
         {
             <= 1.5 => 1,
@@ -281,8 +342,10 @@ public partial class MainWindow : Window
             _ => 10
         } * magnitude;
 
+        // Первое деление — ближайшее сверху к min, кратное niceStep.
         double start = Math.Ceiling(min / niceStep) * niceStep;
         var ticks = new List<double>();
+        // Небольшой допуск, чтобы включить последнее деление при погрешности double.
         for (double value = start; value <= max + niceStep * 0.001; value += niceStep)
         {
             ticks.Add(value);
@@ -291,6 +354,9 @@ public partial class MainWindow : Window
         return ticks;
     }
 
+    /// <summary>
+    /// Пытается разобрать строку как число с плавающей точкой.
+    /// </summary>
     private static bool TryParseDouble(string? text, out double value)
     {
         return double.TryParse(
@@ -300,6 +366,9 @@ public partial class MainWindow : Window
             out value);
     }
 
+    /// <summary>
+    /// Показывает сообщение об ошибке ввода значения x.
+    /// </summary>
     private void ShowValidationError(string message)
     {
         ValidationErrorTextBlock.Text = message;
@@ -307,18 +376,27 @@ public partial class MainWindow : Window
         XInputTextBox.BorderBrush = Brushes.Red;
     }
 
+    /// <summary>
+    /// Скрывает сообщение об ошибке ввода значения x.
+    /// </summary>
     private void HideValidationError()
     {
         ValidationErrorTextBlock.Visibility = Visibility.Collapsed;
         XInputTextBox.ClearValue(Control.BorderBrushProperty);
     }
 
+    /// <summary>
+    /// Показывает сообщение об ошибке диапазона графика.
+    /// </summary>
     private void ShowGraphError(string message)
     {
         GraphErrorTextBlock.Text = message;
         GraphErrorTextBlock.Visibility = Visibility.Visible;
     }
 
+    /// <summary>
+    /// Скрывает сообщение об ошибке диапазона графика.
+    /// </summary>
     private void HideGraphError()
     {
         GraphErrorTextBlock.Visibility = Visibility.Collapsed;

@@ -1,11 +1,28 @@
 namespace Task06.GeometricFigure;
 
+/// <summary>
+/// Готовый набор узлов и порядок их соединения для фигуры.
+/// </summary>
 public sealed class FigurePreset
 {
+    /// <summary>
+    /// Название фигуры.
+    /// </summary>
     public required string Name { get; init; }
+
+    /// <summary>
+    /// Узлы фигуры.
+    /// </summary>
     public required IReadOnlyList<FigureNode> Nodes { get; init; }
+
+    /// <summary>
+    /// Порядок соединения узлов (номера через пробел).
+    /// </summary>
     public required string ConnectionOrder { get; init; }
 
+    /// <summary>
+    /// Список всех доступных пресетов фигур.
+    /// </summary>
     public static IReadOnlyList<FigurePreset> All { get; } =
     [
         new FigurePreset
@@ -81,6 +98,9 @@ public sealed class FigurePreset
         }
     ];
 
+    /// <summary>
+    /// Создаёт узлы правильного многоугольника по центру и радиусу.
+    /// </summary>
     private static IReadOnlyList<FigureNode> CreateRegularPolygon(int sides, double centerX, double centerY, double radius)
     {
         var nodes = new List<FigureNode>(sides);

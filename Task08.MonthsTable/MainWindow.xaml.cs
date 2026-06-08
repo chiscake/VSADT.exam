@@ -9,19 +9,29 @@ public partial class MainWindow : Window
 {
     private readonly MonthsTable _monthsTable = new();
 
+    /// <summary>
+    /// Инициализирует окно и показывает диалог месяцев при загрузке.
+    /// </summary>
     public MainWindow()
     {
         InitializeComponent();
         Loaded += (_, _) => ShowMonthsDialog();
     }
 
+    /// <summary>
+    /// Открывает диалог с таблицей месяцев по нажатию кнопки.
+    /// </summary>
     private void ShowMonthsButton_Click(object sender, RoutedEventArgs e)
     {
         ShowMonthsDialog();
     }
 
+    /// <summary>
+    /// Создаёт и показывает модальный диалог с таблицей месяцев.
+    /// </summary>
     private void ShowMonthsDialog()
     {
+        // Модальное окно по центру главного окна.
         var dialog = new Window
         {
             Title = "Перечень месяцев",
@@ -33,6 +43,7 @@ public partial class MainWindow : Window
             Owner = this
         };
 
+        // Таблица месяцев только для просмотра.
         var dataGrid = new DataGrid
         {
             ItemsSource = _monthsTable.GetAll(),
@@ -47,6 +58,7 @@ public partial class MainWindow : Window
             Margin = new Thickness(16, 16, 16, 0)
         };
 
+        // Колонки: номер и название месяца.
         dataGrid.Columns.Add(new DataGridTextColumn
         {
             Header = "№",
@@ -60,6 +72,7 @@ public partial class MainWindow : Window
             Width = new DataGridLength(1, DataGridLengthUnitType.Star)
         });
 
+        // Подсветка строки текущего месяца.
         var rowStyle = new Style(typeof(DataGridRow));
         var currentMonthTrigger = new DataTrigger
         {
@@ -71,6 +84,7 @@ public partial class MainWindow : Window
         rowStyle.Triggers.Add(currentMonthTrigger);
         dataGrid.RowStyle = rowStyle;
 
+        // Кнопка закрытия диалога.
         var okButton = new Button
         {
             Content = "OK",
@@ -82,6 +96,7 @@ public partial class MainWindow : Window
         };
         okButton.Click += (_, _) => dialog.Close();
 
+        // Таблица занимает всё пространство, кнопка — внизу.
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -92,6 +107,6 @@ public partial class MainWindow : Window
         layout.Children.Add(okButton);
 
         dialog.Content = layout;
-        dialog.ShowDialog();
+        dialog.ShowDialog(); // Блокирует главное окно до закрытия.
     }
 }

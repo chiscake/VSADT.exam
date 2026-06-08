@@ -4,17 +4,29 @@ namespace Task02.MdiTextEditor;
 
 public partial class Form1 : Form
 {
+    /// <summary>
+    /// Инициализирует главное MDI-окно и открывает первый документ.
+    /// </summary>
     public Form1()
     {
         InitializeComponent();
         CreateDocument();
     }
 
+    /// <summary>
+    /// Активный дочерний документ MDI.
+    /// </summary>
     private DocumentForm? ActiveDocument =>
         ActiveMdiChild as DocumentForm;
 
+    /// <summary>
+    /// Создаёт новый пустой документ.
+    /// </summary>
     private void NewButton_Click(object sender, EventArgs e) => CreateDocument();
 
+    /// <summary>
+    /// Открывает файл и загружает его в новый документ.
+    /// </summary>
     private void OpenButton_Click(object sender, EventArgs e)
     {
         using var dialog = new OpenFileDialog
@@ -44,6 +56,9 @@ public partial class Form1 : Form
         }
     }
 
+    /// <summary>
+    /// Сохраняет текст активного документа в файл.
+    /// </summary>
     private void SaveButton_Click(object sender, EventArgs e)
     {
         var document = ActiveDocument;
@@ -94,15 +109,27 @@ public partial class Form1 : Form
         }
     }
 
+    /// <summary>
+    /// Располагает дочерние окна каскадом.
+    /// </summary>
     private void CascadeButton_Click(object sender, EventArgs e) =>
         LayoutMdi(MdiLayout.Cascade);
 
+    /// <summary>
+    /// Располагает дочерние окна плиткой по горизонтали.
+    /// </summary>
     private void TileHorizontalButton_Click(object sender, EventArgs e) =>
         LayoutMdi(MdiLayout.TileHorizontal);
 
+    /// <summary>
+    /// Располагает дочерние окна плиткой по вертикали.
+    /// </summary>
     private void TileVerticalButton_Click(object sender, EventArgs e) =>
         LayoutMdi(MdiLayout.TileVertical);
 
+    /// <summary>
+    /// Создаёт и отображает новое дочернее окно документа.
+    /// </summary>
     private DocumentForm CreateDocument()
     {
         var document = new DocumentForm

@@ -9,12 +9,18 @@ public partial class MainWindow : Window
 {
     private string? _currentFilePath;
 
+    /// <summary>
+    /// Инициализирует окно текстового редактора и устанавливает заголовок.
+    /// </summary>
     public MainWindow()
     {
         InitializeComponent();
         UpdateTitle();
     }
 
+    /// <summary>
+    /// Открывает диалог выбора файла и загружает его содержимое в редактор.
+    /// </summary>
     private void LoadButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
@@ -43,6 +49,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Открывает диалог сохранения и записывает текст редактора в файл.
+    /// </summary>
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new SaveFileDialog
@@ -80,6 +89,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Обновляет заголовок окна в зависимости от текущего файла.
+    /// </summary>
     private void UpdateTitle()
     {
         Title = _currentFilePath != null
