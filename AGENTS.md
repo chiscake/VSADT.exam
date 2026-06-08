@@ -41,7 +41,7 @@ Work on **one project at a time**; do not build the whole solution unless asked.
 
 - `App.xaml` + `MainWindow.xaml` + `MainWindow.xaml.cs`
 - Extra `.cs` files only when the task explicitly requires a separate class
-- Child `Window` / dialogs: create in code-behind **without** separate XAML
+- Child `Window` / dialogs: separate XAML in Task04 (`TimeDialog`) and Task08 (`MonthsDialog`); otherwise create in code-behind
 
 **WinForms (Task02 only)** — copy `Task02.MdiTextEditor.csproj` as template (`UseWindowsForms`). `Form1` + designer; child `Form` classes in code-behind. **No WPF in the same project.**
 
