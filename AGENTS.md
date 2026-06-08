@@ -18,8 +18,8 @@ Update a task summary here when its code changes.
 | 2 | `Task02.MdiTextEditor` | MDI text editor; open/save text files. **WinForms** (permanent exception). |
 | 3 | `Task03.CubicFunctionGraph` | Class for $y = x - x^2 + x^3$; plot the function on a graph. |
 | 4 | `Task04.CurrentTimeDialog` | Dialog application showing the current time. |
-| 5 | `Task05.NodePolygon` | Draw a polygon from fixed nodes (10;10), (60;10), (60;40), (10;40); edges 1→3→2→4→1. |
-| 6 | `Task06.GeometricFigure` | Draw a geometric figure from node coordinates. Includes preset figures (extra requirement beyond the exam wording). |
+| 5 | `Task05.NodePolygon` | Draw a polygon from fixed nodes (10;10), (60;10), (60;40), (10;40); edges 1→3→2→4→1. Click on canvas to add nodes. |
+| 6 | `Task06.GeometricFigure` | Draw a geometric figure from node coordinates. Includes preset figures (extra requirement beyond the exam wording). Click on canvas to add nodes. |
 | 7 | `Task07.CurrentMonth` | App with a class that returns the current month name. |
 | 8 | `Task08.MonthsTable` | Dialog with a months table; highlight the current month. |
 

@@ -12,6 +12,14 @@ public partial class MainWindow : Window
     private IReadOnlyList<int> _connectionOrder = [];
     private bool _figureDrawn;
 
+    private const double PlotMargin = 30;
+    private const double CanvasWidth = 560;
+    private const double CanvasHeight = 520;
+    private const double PlotWidth = CanvasWidth - 2 * PlotMargin;
+    private const double PlotHeight = CanvasHeight - 2 * PlotMargin;
+    private const double WorldMin = 0;
+    private const double WorldMax = 100;
+
     private static readonly PolygonNode[] PresetNodes =
     [
         new() { Id = 1, X = 10, Y = 10 },
@@ -53,14 +61,79 @@ public partial class MainWindow : Window
             return;
         }
 
+        AddNode(id, x, y);
+    }
+
+    /// <summary>
+    /// Добавляет узел по клику на холсте.
+    /// </summary>
+    private void FigureCanvas_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var position = e.GetPosition(FigureCanvas);
+
+        if (position.X < PlotMargin || position.X > PlotMargin + PlotWidth
+            || position.Y < PlotMargin || position.Y > PlotMargin + PlotHeight)
+        {
+            return;
+        }
+
+        var (x, y) = CanvasToWorld(position.X, position.Y);
+        int id = _nodes.Count == 0 ? 1 : _nodes.Keys.Max() + 1;
+        AddNode(id, x, y, fromCanvas: true);
+    }
+
+    /// <summary>
+    /// Добавляет узел с указанными координатами и обновляет интерфейс.
+    /// </summary>
+    private void AddNode(int id, double x, double y, bool fromCanvas = false)
+    {
+        if (fromCanvas)
+        {
+            x = Math.Round(x);
+            y = Math.Round(y);
+        }
+
         _nodes[id] = new PolygonNode { Id = id, X = x, Y = y };
         RefreshNodesList();
         HideError();
 
         NodeIdTextBox.Text = (id + 1).ToString(CultureInfo.CurrentCulture);
-        NodeXTextBox.Clear();
-        NodeYTextBox.Clear();
-        NodeXTextBox.Focus();
+        NodeXTextBox.Text = Math.Round(x).ToString(CultureInfo.CurrentCulture);
+        NodeYTextBox.Text = Math.Round(y).ToString(CultureInfo.CurrentCulture);
+
+        if (fromCanvas)
+        {
+            ApplySequentialConnectionOrder();
+            if (_nodes.Count >= 2)
+            {
+                DrawFigure();
+            }
+            else
+            {
+                RenderNodesPreview();
+            }
+        }
+        else
+        {
+            UpdateCanvasDisplay();
+        }
+    }
+
+    /// <summary>
+    /// Задаёт порядок соединения узлов по возрастанию номера с замыканием контура.
+    /// </summary>
+    private void ApplySequentialConnectionOrder()
+    {
+        var ids = _nodes.Keys.OrderBy(nodeId => nodeId).ToList();
+        if (ids.Count == 0)
+        {
+            ConnectionOrderTextBox.Text = string.Empty;
+            return;
+        }
+
+        ConnectionOrderTextBox.Text = ids.Count >= 2
+            ? string.Join(" ", ids.Concat([ids[0]]))
+            : ids[0].ToString(CultureInfo.CurrentCulture);
     }
 
     /// <summary>
@@ -112,17 +185,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Перерисовывает фигуру при изменении размера холста.
-    /// </summary>
-    private void FigureCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (_figureDrawn)
-        {
-            DrawFigure();
-        }
-    }
-
-    /// <summary>
     /// Обновляет список узлов в интерфейсе.
     /// </summary>
     private void RefreshNodesList()
@@ -164,91 +226,82 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Рисует многоугольник, узлы и подписи на холсте.
+    /// Обновляет холст: фигуру или предпросмотр узлов.
     /// </summary>
-    private void RenderFigure()
+    private void UpdateCanvasDisplay()
+    {
+        if (_figureDrawn && TryParseConnectionOrder(ConnectionOrderTextBox.Text, out _, out _))
+        {
+            DrawFigure();
+            return;
+        }
+
+        RenderNodesPreview();
+    }
+
+    /// <summary>
+    /// Рисует узлы на холсте без рёбер.
+    /// </summary>
+    private void RenderNodesPreview()
     {
         FigureCanvas.Children.Clear();
 
-        double width = FigureCanvas.ActualWidth;
-        double height = FigureCanvas.ActualHeight;
-        // Холст ещё не размечен — откладываем отрисовку.
-        if (width < 10 || height < 10)
+        if (_nodes.Count == 0)
         {
             return;
         }
 
-        const double margin = 30;
-        double plotWidth = width - 2 * margin;
-        double plotHeight = height - 2 * margin;
+        DrawPlotFrame();
+        DrawNodes();
+    }
 
-        // Узлы в порядке обхода и границы по всем координатам.
-        var nodes = _connectionOrder.Select(id => _nodes[id]).ToList();
-        double xMin = _nodes.Values.Min(n => n.X);
-        double xMax = _nodes.Values.Max(n => n.X);
-        double yMin = _nodes.Values.Min(n => n.Y);
-        double yMax = _nodes.Values.Max(n => n.Y);
+    /// <summary>
+    /// Переводит координаты холста в координаты узла.
+    /// </summary>
+    private static (double X, double Y) CanvasToWorld(double canvasX, double canvasY)
+    {
+        double x = WorldMin + (canvasX - PlotMargin) / PlotWidth * (WorldMax - WorldMin);
+        double y = WorldMin + (PlotMargin + PlotHeight - canvasY) / PlotHeight * (WorldMax - WorldMin);
+        return (x, y);
+    }
 
-        // Запас по краям, чтобы узлы не касались рамки.
-        double xPadding = Math.Max((xMax - xMin) * 0.15, 5);
-        double yPadding = Math.Max((yMax - yMin) * 0.15, 5);
-        xMin -= xPadding;
-        xMax += xPadding;
-        yMin -= yPadding;
-        yMax += yPadding;
+    /// <summary>
+    /// Переводит координаты узла в координаты холста.
+    /// </summary>
+    private static (double X, double Y) WorldToCanvas(double x, double y)
+    {
+        double canvasX = PlotMargin + (x - WorldMin) / (WorldMax - WorldMin) * PlotWidth;
+        double canvasY = PlotMargin + PlotHeight - (y - WorldMin) / (WorldMax - WorldMin) * PlotHeight;
+        return (canvasX, canvasY);
+    }
 
-        // Все узлы на одной линии — задаём минимальный видимый диапазон.
-        if (Math.Abs(xMax - xMin) < double.Epsilon)
-        {
-            xMin -= 1;
-            xMax += 1;
-        }
-
-        if (Math.Abs(yMax - yMin) < double.Epsilon)
-        {
-            yMin -= 1;
-            yMax += 1;
-        }
-
-        // Перевод координат узлов в пиксели (ось y направлена вниз).
-        double ToCanvasX(double x) => margin + (x - xMin) / (xMax - xMin) * plotWidth;
-        double ToCanvasY(double y) => margin + plotHeight - (y - yMin) / (yMax - yMin) * plotHeight;
-
-        // Рамка области построения.
+    /// <summary>
+    /// Рисует рамку области построения.
+    /// </summary>
+    private void DrawPlotFrame()
+    {
         var border = new Rectangle
         {
-            Width = plotWidth,
-            Height = plotHeight,
+            Width = PlotWidth,
+            Height = PlotHeight,
             Stroke = Brushes.LightGray,
             StrokeThickness = 1,
             Fill = Brushes.Transparent
         };
-        Canvas.SetLeft(border, margin);
-        Canvas.SetTop(border, margin);
+        Canvas.SetLeft(border, PlotMargin);
+        Canvas.SetTop(border, PlotMargin);
         FigureCanvas.Children.Add(border);
+    }
 
-        // Рёбра между соседними узлами в порядке обхода.
-        for (int i = 0; i < _connectionOrder.Count - 1; i++)
-        {
-            var from = nodes[i];
-            var to = nodes[i + 1];
-            FigureCanvas.Children.Add(new Line
-            {
-                X1 = ToCanvasX(from.X),
-                Y1 = ToCanvasY(from.Y),
-                X2 = ToCanvasX(to.X),
-                Y2 = ToCanvasY(to.Y),
-                Stroke = Brushes.DodgerBlue,
-                StrokeThickness = 2
-            });
-        }
-
-        // Все узлы: точка и подпись с номером.
+    /// <summary>
+    /// Рисует все узлы и подписи на холсте.
+    /// </summary>
+    private void DrawNodes()
+    {
         foreach (var node in _nodes.Values)
         {
             const double radius = 6;
-            double canvasX = ToCanvasX(node.X);
-            double canvasY = ToCanvasY(node.Y);
+            var (canvasX, canvasY) = WorldToCanvas(node.X, node.Y);
 
             var ellipse = new Ellipse
             {
@@ -272,6 +325,40 @@ public partial class MainWindow : Window
             Canvas.SetTop(label, canvasY - 8);
             FigureCanvas.Children.Add(label);
         }
+    }
+
+    /// <summary>
+    /// Рисует многоугольник, узлы и подписи на холсте.
+    /// </summary>
+    private void RenderFigure()
+    {
+        FigureCanvas.Children.Clear();
+
+        // Узлы в порядке обхода.
+        var nodes = _connectionOrder.Select(id => _nodes[id]).ToList();
+
+        double ToCanvasX(double x) => WorldToCanvas(x, 0).X;
+        double ToCanvasY(double y) => WorldToCanvas(0, y).Y;
+
+        DrawPlotFrame();
+
+        // Рёбра между соседними узлами в порядке обхода.
+        for (int i = 0; i < _connectionOrder.Count - 1; i++)
+        {
+            var from = nodes[i];
+            var to = nodes[i + 1];
+            FigureCanvas.Children.Add(new Line
+            {
+                X1 = ToCanvasX(from.X),
+                Y1 = ToCanvasY(from.Y),
+                X2 = ToCanvasX(to.X),
+                Y2 = ToCanvasY(to.Y),
+                Stroke = Brushes.DodgerBlue,
+                StrokeThickness = 2
+            });
+        }
+
+        DrawNodes();
 
         // Подпись порядка обхода над областью рисования.
         var title = new TextBlock
@@ -279,7 +366,7 @@ public partial class MainWindow : Window
             Text = $"Обход: {string.Join(" ", _connectionOrder)}",
             FontWeight = FontWeights.SemiBold
         };
-        Canvas.SetLeft(title, margin);
+        Canvas.SetLeft(title, PlotMargin);
         Canvas.SetTop(title, 4);
         FigureCanvas.Children.Add(title);
     }

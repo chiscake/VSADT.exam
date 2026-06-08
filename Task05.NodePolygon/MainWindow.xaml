@@ -117,7 +117,10 @@
                 BorderThickness="1"
                 Background="White">
             <Canvas x:Name="FigureCanvas"
-                    SizeChanged="FigureCanvas_SizeChanged"/>
+                    Width="560"
+                    Height="520"
+                    Background="Transparent"
+                    MouseLeftButtonDown="FigureCanvas_MouseLeftButtonDown"/>
         </Border>
     </Grid>
 </Window>

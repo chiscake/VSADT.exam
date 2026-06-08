@@ -23,5 +23,5 @@ public sealed class FigureNode
     /// <summary>
     /// Возвращает строковое представление узла для списка.
     /// </summary>
-    public override string ToString() => $"{Id}: ({X}; {Y})";
+    public override string ToString() => $"{Id}: ({Math.Round(X)}; {Math.Round(Y)})";
 }
