@@ -11,6 +11,7 @@ public partial class MainWindow : Window
     private readonly CubicFunction _function = new();
     private double _graphXMin = -2;
     private double _graphXMax = 2;
+    private bool _loaded = false;
 
     /// <summary>
     /// Инициализирует окно графика и выполняет первичный расчёт.
@@ -21,6 +22,7 @@ public partial class MainWindow : Window
         Title = $"График функции — {CubicFunction.Equation}";
         Loaded += (_, _) =>
         {
+            _loaded = true;
             UpdateCalculation();
             UpdateGraphRange();
         };
@@ -47,6 +49,8 @@ public partial class MainWindow : Window
     /// </summary>
     private void UpdateCalculation()
     {
+        if (!_loaded) return;
+
         if (!TryParseDouble(XInputTextBox.Text, out double x))
         {
             ShowValidationError("Введите корректное числовое значение x.");
@@ -64,6 +68,8 @@ public partial class MainWindow : Window
     /// </summary>
     private void UpdateGraphRange()
     {
+        if (!_loaded) return;
+
         if (!TryParseDouble(XMinTextBox.Text, out double xMin))
         {
             ShowGraphError("Некорректное значение «x от».");
